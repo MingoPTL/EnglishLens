@@ -143,6 +143,7 @@ function clearWordSelection() {
   selectedDetection=null;
   $("wordPanel").hidden=true;$("showAll").hidden=true;
   $("wordConfidence").textContent="";
+  $("wordSaveMessage").textContent="";
 }
 function redrawBoxes() {
   if(!resultPhoto||!lastResult)return;
@@ -214,7 +215,7 @@ function displayDictionary(entries) {
   if(!count)$("wordNote").textContent="Chưa có định nghĩa cho từ này.";
 }
 async function readSelectedWord(sequence=lookupSequence) {
-  if(selectedDetection===null||sequence!==lookupSequence)return;
+  if($("cameraView").hidden||selectedDetection===null||sequence!==lookupSequence)return;
   if(pronunciation){
     const audio=pronunciation;
     try{audio.currentTime=0;await audio.play();if(sequence===lookupSequence)$("wordNote").textContent="Đang phát âm thanh từ Dictionary API.";}

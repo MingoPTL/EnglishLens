@@ -14,10 +14,10 @@
     storageReady = false;
     notice('Không đọc được dữ liệu đã lưu. Hãy kiểm tra quyền lưu trữ của trình duyệt; dữ liệu cũ sẽ không bị ghi đè.');
   }
-  function persist(next) {
-    if (!storageReady) { notice('Chưa thể lưu bộ từ. Kiểm tra dữ liệu hoặc quyền lưu trữ rồi tải lại trang.'); return false; }
+  function persist(next, feedback = notice) {
+    if (!storageReady) { feedback('Chưa thể lưu bộ từ. Kiểm tra dữ liệu hoặc quyền lưu trữ rồi tải lại trang.'); return false; }
     try { localStorage.setItem(KEY, JSON.stringify(next)); words = next; return true; }
-    catch { notice('Không lưu được. Bộ nhớ trình duyệt có thể đầy hoặc bị chặn; thay đổi chưa được lưu.'); return false; }
+    catch { feedback('Không lưu được. Bộ nhớ trình duyệt có thể đầy hoặc bị chặn; thay đổi chưa được lưu.'); return false; }
   }
   const STUDY_KEY = 'englishlens.study.v1';
   let session = null, history = [], studyReady = true;
@@ -93,6 +93,35 @@
     if (wordAudio) { wordAudio.pause(); wordAudio = null; }
     if (window.speechSynthesis) speechSynthesis.cancel();
   }
+  const viewTabs = [$('cameraTab'), $('flashcardTab')];
+  function selectView(tab) {
+    if (tab.getAttribute('aria-selected') === 'true') return;
+    for (const button of viewTabs) {
+      const selected = button === tab;
+      button.setAttribute('aria-selected', String(selected));
+      button.tabIndex = selected ? 0 : -1;
+      $(button.getAttribute('aria-controls')).hidden = !selected;
+    }
+    stopSpeech();
+    if (tab === $('flashcardTab')) {
+      if (active) stopAI();
+      pronunciation?.pause();
+    }
+    tab.focus({preventScroll: true});
+    window.scrollTo(0, 0);
+  }
+  for (const tab of viewTabs) {
+    tab.addEventListener('click', () => selectView(tab));
+    tab.addEventListener('keydown', event => {
+      let next;
+      if (event.key === 'Home') next = viewTabs[0];
+      else if (event.key === 'End') next = viewTabs[1];
+      else if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') next = viewTabs.find(button => button !== tab);
+      else return;
+      event.preventDefault();
+      selectView(next);
+    });
+  }
   async function speak(word) {
     if (pronunciation) pronunciation.pause();
     stopSpeech(); const token = audioSequence;
@@ -121,18 +150,18 @@
       return data;
     } finally { clearTimeout(timeout); }
   }
-  async function addWord(word, meaning = '') {
-    if (word.length > 80 || !/^[a-z]+(?:[ '\-][a-z]+)*$/.test(word)) { notice('Nhập từ hoặc cụm từ tiếng Anh hợp lệ (tối đa 80 ký tự).'); return; }
+  async function addWord(word, meaning = '', feedback = notice) {
+    if (word.length > 80 || !/^[a-z]+(?:[ '\-][a-z]+)*$/.test(word)) { feedback('Nhập từ hoặc cụm từ tiếng Anh hợp lệ (tối đa 80 ký tự).'); return; }
     if (pending.has(word)) return;
-    pending.add(word); notice('Đang dịch và lấy ví dụ cho “' + word + '”…');
+    pending.add(word); feedback('Đang dịch và lấy ví dụ cho “' + word + '”…');
     try {
       let data;
       try { data = await enrich(word); }
       catch (error) { data = {warnings: [error.name === 'AbortError' ? 'API phản hồi quá lâu. Có thể bấm Lấy lại API.' : error.message]}; }
       if (words.some(w => w.word === word)) return;
       const item = {word, meaning: meaning || data.meaning || '', definition: data.definition || '', phonetic: data.phonetic || '', example: data.example || '', translationSource: data.translationSource || '', dictionarySource: data.dictionarySource || '', meaningEdited: Boolean(meaning)};
-      if (!persist([...words, item])) return;
-      renderList(); notice('Đã lưu “' + word + '”. ' + (data.warnings || []).join(' '));
+      if (!persist([...words, item], feedback)) return;
+      renderList(); feedback('Đã lưu “' + word + '”. ' + (data.warnings || []).join(' '));
     } finally { pending.delete(word); }
   }
   async function refreshWord(word) {
@@ -211,8 +240,13 @@
     const detection = lastResult?.detections[selectedDetection];
     if (!detection) return;
     const word = normalize(detection.label), existing = words.find(w => w.word === word);
-    if (existing) { notice('“' + word + '” đã có trong bộ từ.'); edit(existing); return; }
-    await addWord(word);
+    const sequence = lookupSequence;
+    const feedback = text => {
+      if (sequence === lookupSequence) $('wordSaveMessage').textContent = text;
+      notice(text);
+    };
+    if (existing) { feedback('“' + word + '” đã có trong bộ từ. Bạn có thể sửa từ này trong tab Flashcard.'); return; }
+    await addWord(word, '', feedback);
   };
   function renderCard() {
     stopSpeech(); flipped = false;
@@ -232,7 +266,6 @@
   }
   function beginStudy(restart = false) {
     if (!words.length) return;
-    stopAI(); if (pronunciation) pronunciation.pause();
     if (session && !restart) {
       reconcileStudy();
     } else {

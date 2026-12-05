@@ -2,8 +2,15 @@
 <html lang="vi">
 <head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>EnglishLens · Camera Lab</title><link rel="stylesheet" href="/style.css"></head>
 <body>
-<header><a class="brand" href="/"><span class="logo">E<span>↗</span></span>EnglishLens<span class="lab">CAMERA LAB</span></a><span class="local"><i></i> Chạy trên máy của bạn</span></header>
-<div class="layout">
+<header class="appHeader">
+<a class="brand" href="/"><span class="logo">E<span>↗</span></span>EnglishLens</a>
+<div class="viewTabs" role="tablist" aria-label="Chế độ sử dụng">
+<button id="cameraTab" type="button" role="tab" aria-selected="true" aria-controls="cameraView">Camera</button>
+<button id="flashcardTab" type="button" role="tab" aria-selected="false" aria-controls="flashcardView" tabindex="-1">Flashcard</button>
+</div>
+<span class="local"><i></i> Chạy trên máy của bạn</span>
+</header>
+<div id="cameraView" class="layout" role="tabpanel" aria-labelledby="cameraTab">
 <aside>
 <div class="eyebrow">01 / KẾT NỐI</div><h2>Góc nhìn của bạn.</h2><p class="muted">Biến camera điện thoại thành một chiếc kính khám phá.</p>
 <div class="tabs"><button id="ipTab" class="selected">DroidCam Wi-Fi</button><button id="usbTab">Webcam</button></div>
@@ -43,9 +50,22 @@
 <p id="wordNote" class="muted"></p><div id="wordDefinitions"></div>
 <a href="https://dictionaryapi.dev/" target="_blank" rel="noopener noreferrer">Nguồn: Free Dictionary API · Định nghĩa tiếng Anh</a>
 <button id="saveWord" class="primary" type="button">＋ Thêm vào bộ từ vựng</button>
+<p id="wordSaveMessage" role="status"></p>
+</section>
+<footer><span>ENGLISHLENS / LOCAL VISION LAB</span><span>Camera mượt. AI theo nhịp xử lý thực tế.</span></footer>
+</main></div>
+<div id="flashcardView" role="tabpanel" aria-labelledby="flashcardTab" hidden>
+<main class="flashcardView">
+<div class="studyHeading"><h1>Flashcard</h1><button id="startStudy" class="wordPlay" disabled>Học flashcard ↗</button></div>
+<section id="studyPanel" class="studyPanel" aria-labelledby="studyTitle" hidden>
+<div class="sectionHeading"><h2 id="studyTitle">Ôn tập flashcard</h2><button id="closeStudy" class="textButton">Đóng ôn tập ✕</button></div>
+<p id="studyProgress" role="status" aria-live="polite"></p>
+<button id="flashcard" class="flashcard" aria-label="Lật thẻ để xem nghĩa"><span id="cardSide" class="eyebrow">TỪ TIẾNG ANH</span><strong id="cardWord"></strong><span id="cardMeaning"></span><small id="cardHint">Bấm thẻ hoặc nhấn Enter để lật</small></button>
+<div class="studyActions"><button id="cardSpeak" class="secondary">Nghe phát âm ▶</button><button id="cardAgain" class="secondary" disabled>Học lại</button><button id="cardKnown" class="primary" disabled>Đã nhớ ✓</button></div>
+<button id="restartStudy" class="wordPlay" hidden>Học lại toàn bộ ↻</button>
 </section>
 <section class="vocabulary" aria-labelledby="vocabularyTitle">
-<div class="sectionHeading"><div><div class="eyebrow">03 / GHI NHỚ & ÔN TẬP</div><h2 id="vocabularyTitle">Bộ từ vựng của tôi <span id="vocabCount">0</span></h2></div><button id="startStudy" class="wordPlay" disabled>Học flashcard ↗</button></div>
+<div class="sectionHeading"><h2 id="vocabularyTitle">Bộ từ vựng của tôi <span id="vocabCount">0</span></h2></div>
 <p class="muted">Lưu từ từ ảnh nhận diện hoặc tự thêm bên dưới. Dữ liệu nằm trong trình duyệt này; xóa dữ liệu trang sẽ xóa bộ từ.</p>
 <p id="vocabMessage" role="status" aria-live="polite"></p>
 <form id="wordForm" class="wordForm">
@@ -55,14 +75,6 @@
 </form>
 <label for="vocabSearch">Tìm trong bộ từ</label><input id="vocabSearch" type="search" placeholder="Tìm từ hoặc nghĩa…">
 <div id="vocabList" class="vocabList"></div>
-<section id="studyPanel" class="studyPanel" aria-labelledby="studyTitle" hidden>
-<div class="sectionHeading"><h2 id="studyTitle">Ôn tập flashcard</h2><button id="closeStudy" class="textButton">Đóng ôn tập ✕</button></div>
-<p id="studyProgress" role="status" aria-live="polite"></p>
-<button id="flashcard" class="flashcard" aria-label="Lật thẻ để xem nghĩa"><span id="cardSide" class="eyebrow">TỪ TIẾNG ANH</span><strong id="cardWord"></strong><span id="cardMeaning"></span><small id="cardHint">Bấm thẻ hoặc nhấn Enter để lật</small></button>
-<div class="studyActions"><button id="cardSpeak" class="secondary">Nghe phát âm ▶</button><button id="cardAgain" class="secondary" disabled>Học lại</button><button id="cardKnown" class="primary" disabled>Đã nhớ ✓</button></div>
-<button id="restartStudy" class="wordPlay" hidden>Học lại toàn bộ ↻</button>
-</section>
 <details class="studyHistory"><summary>Lịch sử học flashcard</summary><p id="studySaved" role="status"></p><div id="studyHistory"></div></details>
 </section>
-<footer><span>ENGLISHLENS / LOCAL VISION LAB</span><span>Camera mượt. AI theo nhịp xử lý thực tế.</span></footer>
 </main></div><script src="/app.js"></script><script src="/vocabulary.js"></script></body></html>

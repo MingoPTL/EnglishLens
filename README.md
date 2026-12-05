@@ -100,6 +100,7 @@ Chạy `.\.venv-ram\Scripts\python.exe -m unittest discover -s tests -v` để k
 
 ## Bộ từ vựng và flashcard
 
+- Dùng hai tab **Camera** và **Flashcard** trên thanh đầu trang để chuyển giữa nhận diện và học từ. Khi mở tab Flashcard, nhận diện liên tục dừng và camera giữ kết nối để có thể quay lại ngay.
 - Chọn một vật thể trong kết quả nhận diện, bấm **Thêm vào bộ từ vựng**. Ứng dụng dùng Argos Translate trên máy để dịch nghĩa tiếng Việt và Free Dictionary API để lấy định nghĩa, phiên âm, câu ví dụ. Có thể sửa nghĩa/ghi chú tiếng Việt sau đó.
 - Trong **Bộ từ vựng của tôi**, có thể tự thêm từ, tìm kiếm, sửa nghĩa, nghe phát âm hoặc xóa từ. Từ trùng được nhận biết không phân biệt chữ hoa/thường và khoảng trắng thừa.
 - Bấm **Học flashcard** để bắt đầu lượt học với thứ tự ngẫu nhiên. Bấm thẻ (hoặc Enter khi thẻ được chọn) để xem nghĩa. **Học lại** đưa thẻ về cuối lượt; **Đã nhớ** bỏ thẻ khỏi lượt hiện tại. Có thể học lại toàn bộ khi hoàn thành.

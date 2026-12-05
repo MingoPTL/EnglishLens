@@ -19,3 +19,26 @@
 @media(max-width:650px){.vocabulary>.sectionHeading{flex-wrap:wrap}.vocabRow{align-items:flex-start;flex-direction:column;gap:8px}.studyPanel{padding:16px}.studyActions{flex-wrap:wrap}.studyActions button{min-width:100px}.flashcard{padding:22px 14px}.flashcard strong{font-size:28px}}
 .vocabRow .vocabExample{color:#c4cfbd;font-style:italic}.vocabRow small{color:var(--muted);font-size:11px}.vocabActions{flex-wrap:wrap;max-width:245px}
 .studyHistory{margin-top:24px;padding:18px;border:1px solid var(--line,#303b34);border-radius:12px}.studyHistory summary{cursor:pointer}.studyHistory p{line-height:1.6;overflow-wrap:anywhere}
+
+.appHeader{position:sticky;top:0;z-index:5;background:var(--bg);gap:16px}
+.viewTabs{display:flex;gap:4px;padding:4px;background:#080c0d;border:1px solid var(--line);border-radius:10px}
+.viewTabs button{flex:1;min-height:36px;padding:7px 18px;border:0;border-radius:6px;background:transparent;color:var(--muted);font-weight:600;white-space:nowrap}
+.viewTabs button:hover{color:var(--ink)}
+.viewTabs button[aria-selected=true]{background:var(--lime);color:#172011}
+.flashcardView{width:100%;max-width:1040px;margin-inline:auto}
+.studyHeading{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.studyHeading h1{margin:0}
+#wordSaveMessage{margin:10px 0 0;color:var(--lime)}
+#wordSaveMessage:empty{display:none}
+html{scroll-padding-top:94px}
+@media(max-width:650px){
+  .appHeader{padding-inline:18px}
+  .appHeader .brand{gap:8px;font-size:20px}
+  .viewTabs button{padding-inline:10px;font-size:13px}
+  .studyHeading .wordPlay{padding-inline:10px}
+  html{scroll-padding-top:82px}
+}
+@media(max-width:365px){
+  .appHeader{padding-inline:12px;gap:8px}
+  .viewTabs button{padding-inline:8px}
+}
