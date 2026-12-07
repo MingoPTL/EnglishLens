@@ -6,3 +6,6 @@ models/
 outputs/
 __pycache__/
 vendor/
+.env
+.vercel/
+deploy/site/

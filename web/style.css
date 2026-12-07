@@ -42,3 +42,31 @@ html{scroll-padding-top:94px}
   .appHeader{padding-inline:12px;gap:8px}
   .viewTabs button{padding-inline:8px}
 }
+
+#mobileSample:empty{display:none}
+@media(max-width:650px){
+  .appHeader{height:64px;padding-inline:12px;gap:8px}
+  .viewTabs button{min-height:44px}
+  html{scroll-padding-top:76px}
+  #cameraView aside,#cameraView main,.flashcardView{padding:16px}
+  #cameraView aside>.eyebrow:first-child,#cameraView aside>h2,#cameraView aside>.muted,#cameraView .headline{display:none}
+  #cameraView .tabs{margin-bottom:10px}
+  .primary,.secondary,.textButton,.wordPlay,.detection,.tabs button{min-height:44px;font-size:14px}
+  input:not([type=range]),select,textarea{font-size:16px;min-height:44px}
+  input[type=range]{min-height:34px;margin-bottom:8px}
+  .divider{margin:16px 0}
+  #captureBar:not(.cameraConnected){display:none}
+  #captureBar.cameraConnected{position:fixed;z-index:6;inset:auto 0 0;padding:10px 16px calc(10px + env(safe-area-inset-bottom));background:var(--bg);border-top:1px solid var(--line)}
+  #captureBar .primary{min-height:48px;font-size:16px}
+  #cameraView:has(.cameraConnected) main{padding-bottom:calc(84px + env(safe-area-inset-bottom))}
+  #mobileSample{margin-bottom:12px}
+  #mobileSample button{width:100%;border:1px solid var(--line);border-radius:8px;color:var(--lime)}
+  #message{margin-bottom:12px;font-size:13px}
+  .workspace{gap:12px}
+  .viewport{aspect-ratio:4/3}
+  .panelHeader,.panelFooter{padding:10px;flex-wrap:wrap;font-size:10px}
+  .observations{margin-top:16px}
+  .sectionHeading,.studyHeading{flex-wrap:wrap;align-items:center;gap:8px}
+  .sectionHeading>div{flex-direction:row;flex-wrap:wrap}
+  .detection{max-width:100%;overflow-wrap:anywhere}
+}

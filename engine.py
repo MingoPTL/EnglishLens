@@ -11,6 +11,42 @@ os.environ.setdefault("HF_HUB_OFFLINE", "1")
 sys.path.insert(0, str(ROOT / "vendor/recognize-anything"))
 RAM_BYTES = 5625634877
 
+def load_ram_for_tagging(device):
+    """Load only tagging weights, without a second full checkpoint in RAM."""
+    import torch
+    from accelerate import init_empty_weights
+    from ram.models import ram
+    from ram.models.utils import interpolate_relative_pos_embed
+
+    with init_empty_weights():
+        model = ram(image_size=384, vit="swin_l",
+                    text_encoder_type=str(ROOT / "models/bert"))
+    model.class_threshold = torch.tensor([
+        float(line) for line in (ROOT / 'vendor/recognize-anything/ram/data/ram_tag_list_threshold.txt').read_text().splitlines()
+    ])
+    del model.text_decoder
+    del model.tag_encoder
+    gc.collect()
+    checkpoint = torch.load(ROOT / "models/ram/ram_swin_large_14m.pth",
+                            map_location="cpu", mmap=True, weights_only=True)
+    expected = model.state_dict()
+    weights = {}
+    for key, value in checkpoint['model'].items():
+        key = key.replace('vision_multi', 'tagging_head')
+        if key not in expected:
+            continue
+        if 'relative_position_bias_table' in key:
+            value = interpolate_relative_pos_embed(
+                value, expected[key].shape[0], param_name=key)
+        weights[key] = value
+    missing = set(expected) - set(weights)
+    if missing:
+        raise RuntimeError(f"RAM checkpoint thiếu trọng số: {sorted(missing)}")
+    model.load_state_dict(weights, strict=True, assign=True)
+    del weights, expected, checkpoint
+    gc.collect()
+    return model.eval().to(device)
+
 def infer_ram_with_scores(image, model):
     """Capture tagging logits from the same RAM pass that selects the labels."""
     import torch
@@ -70,15 +106,8 @@ class Engine:
             if mode == "auto":
                 if self.ram is None:
                     self.phase = "loading_ram"
-                    from ram.models import ram
                     from ram import get_transform
-                    self.ram = ram(pretrained=str(ROOT / "models/ram/ram_swin_large_14m.pth"),
-                                   image_size=384, vit="swin_l",
-                                   text_encoder_type=str(ROOT / "models/bert"))
-                    # Captioning modules are unused for generate_tag; keep the tagging path.
-                    del self.ram.text_decoder
-                    del self.ram.tag_encoder
-                    self.ram.eval().to(self.device)
+                    self.ram = load_ram_for_tagging(self.device)
                     self.transform = get_transform(image_size=384)
                     gc.collect()
                 self.phase = "tagging"

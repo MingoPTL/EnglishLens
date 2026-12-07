@@ -1,0 +1,9 @@
+*
+!Dockerfile
+!requirements.txt
+!app.py
+!engine.py
+!dictionary_service.py
+!translation_service.py
+!web/
+!web/**

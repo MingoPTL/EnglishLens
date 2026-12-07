@@ -1,5 +1,44 @@
 # EnglishLens — camera DroidCam + AI
 
+## Triển khai khảo sát bằng Vercel và Docker
+
+Xem [hướng dẫn triển khai](deploy/README.md). Backend AI chạy trong Docker trên máy cá nhân, giao diện và API proxy chạy trên Vercel. Không upload model hoặc khóa `.env` lên giao diện.
+
+## Chạy nhanh trên máy đã cài (Windows)
+
+Chế độ Tự tìm nhãn dùng Accelerate để tạo model chưa cấp phát trọng số và đọc checkpoint bằng memory mapping. Cách này giảm bộ nhớ đỉnh khi nạp RAM 5,6 GB. Cài lại requirements sau khi cập nhật để có `accelerate==1.2.1`.
+
+Mở PowerShell tại thư mục project:
+
+```powershell
+cd E:\EnglishLens
+.\.venv-ram\Scripts\python.exe -m pip install -r requirements.txt
+.\.venv-ram\Scripts\python.exe -X utf8 setup_argos.py
+.\.venv-ram\Scripts\python.exe launch.py
+```
+
+Mở http://127.0.0.1:7860. Những lần sau có thể nhấp đúp `start-ui.cmd`.
+Sau khi pull code, dừng máy chủ cũ rồi mở lại để nạp thay đổi Python. Launcher sẽ dùng lại máy chủ đang chạy nếu có.
+
+### Chạy thử
+
+1. Mở tab Camera, dùng ảnh mẫu với nhãn `dog,couch,lamp` để thử Grounding DINO.
+2. Kết nối DroidCam bằng IP/cổng trên điện thoại cùng Wi-Fi, hoặc chọn Webcam.
+3. Mở tab Flashcard, thêm `bottle`, để trống nghĩa để thử Argos. Định nghĩa, câu ví dụ và phát âm cần Internet.
+4. Thêm vài từ, bắt đầu học, bấm Đã nhớ/Học lại rồi tải lại trang để kiểm tra tiếp tục học.
+
+### Môi trường và lỗi thường gặp
+
+- Dùng Python 3.10 trong `.venv-ram`.
+- Lỗi `No module named pkg_resources`: cài lại requirements. Project cố định `setuptools==80.9.0` để tương thích CTranslate2 4.4.0.
+- Xem log máy chủ tại `outputs/server-7860.log`.
+- Chế độ Tự tìm nhãn cần nạp model RAM lớn. Nếu tiến trình dừng khi nạp RAM, kiểm tra bộ nhớ và log, thử riêng chế độ nhập nhãn để kiểm tra Grounding DINO.
+- Với GPU NVIDIA, có thể cài bản CUDA trước khi cài requirements:
+
+```powershell
+.\.venv-ram\Scripts\python.exe -m pip install torch==2.5.1 torchvision==0.20.1 --index-url https://download.pytorch.org/whl/cu121
+```
+
 ## Cài trên máy khác để test (Windows)
 
 Cần Git và Python 3.10. Trong PowerShell, chạy:
@@ -13,6 +52,7 @@ py -3.10 -m venv .venv-ram
 git clone https://github.com/xinyu1205/recognize-anything.git vendor/recognize-anything
 git -C vendor/recognize-anything checkout 7cb804a8609e9f4b1a50b7f31436d2df40bb9481
 .\.venv-ram\Scripts\python.exe download_models.py
+.\.venv-ram\Scripts\python.exe -X utf8 setup_argos.py
 .\run.bat
 ```
 
@@ -119,6 +159,8 @@ Cần Node.js và Microsoft Edge. Khi máy chủ ứng dụng đang chạy, th�
 ```powershell
 npm install --prefix .cache/ui-tests --no-audit --no-fund playwright
 node tests/vocabulary.browser.cjs
+$env:NODE_PATH = (Resolve-Path .cache/ui-tests/node_modules).Path
+node tests/study.browser.cjs
 ```
 
 Kiểm thử riêng phần âm thanh và tiến độ học (không cần chạy máy chủ): `node tests/study.browser.cjs`. Cần gói `playwright` trong đường dẫn module Node.js (hoặc đặt `NODE_PATH` đến thư mục `node_modules` đã cài).

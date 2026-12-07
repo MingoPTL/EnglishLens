@@ -22,6 +22,7 @@ async function api(path, body, raw=false) {
 }
 function ready() { return status?.models.dino && ($("mode").value === "manual" || status?.models.ram); }
 function controls() {
+  $("captureBar").classList.toggle("cameraConnected", connected);
   $("mirrorCamera").disabled = !connected;
   $("snapshot").disabled = !connected || !ready() || busy;
   $("snapshot").textContent = takingPhoto ? "Đang nhận diện ảnh…" : "Chụp & nhận diện";
@@ -29,6 +30,21 @@ function controls() {
   $("ai").textContent = active ? "Dừng nhận diện" : "Bật nhận diện liên tục";
   $("disconnect").disabled = !connected && $("cameraState").textContent !== "Đang kết nối";
   $("sample").disabled = busy || active || !ready();
+}
+const mobileLayout = matchMedia("(max-width: 650px)");
+const sampleButton = $("sample");
+const sampleHome = sampleButton.parentElement;
+function arrangeSample() {
+  if (mobileLayout.matches) $("mobileSample").append(sampleButton);
+  else sampleHome.insertBefore(sampleButton, $("save"));
+}
+mobileLayout.addEventListener("change", arrangeSample);
+arrangeSample();
+
+function revealMobileResult() {
+  if (mobileLayout.matches && !$("result").hidden) {
+    document.querySelector(".resultPanel").scrollIntoView({block: "start"});
+  }
 }
 function clearResult() {
   clearWordSelection(); resultPhoto=null;labelTargets=[];
@@ -339,6 +355,7 @@ $("snapshot").onclick=async()=>{
     if(token===generation){
       $("aiState").textContent="Đã nhận diện ảnh chụp";
       say("Đã nhận diện xong. Bấm Chụp & nhận diện để phân tích một ảnh mới.");
+      revealMobileResult();
     }
   }catch(error){
     if(token===generation){say(error.message,true);$("aiState").textContent="Không thành công";}
@@ -351,6 +368,7 @@ $("sample").onclick=async()=>{
     const canvas=document.createElement("canvas");const scale=Math.min(1,800/Math.max(bitmap.width,bitmap.height));canvas.width=Math.round(bitmap.width*scale);canvas.height=Math.round(bitmap.height*scale);
     canvas.getContext("2d").drawImage(bitmap,0,0,canvas.width,canvas.height);bitmap.close();await infer(canvas,token);
     $("aiState").textContent="Đã thử ảnh mẫu";say("Đã nhận diện ảnh mẫu. Kết nối camera để thử với khung hình của bạn.");
+    if (token === generation) revealMobileResult();
   }catch(error){say(error.message,true);$("aiState").textContent="Không thành công";}
   finally{busy=false;controls();}
 };

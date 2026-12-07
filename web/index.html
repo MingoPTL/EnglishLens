@@ -26,12 +26,13 @@
 <label for="mode">Cách tìm vật thể</label><select id="mode"><option value="manual">Nhập nhãn · Grounding DINO</option><option value="auto">Tự tìm nhãn · RAM + DINO</option></select>
 <div id="labelFields"><label for="labels">Bạn muốn tìm gì?</label><textarea id="labels" rows="2" maxlength="500">person, phone, bottle, cup, book</textarea><p class="hint">Tên tiếng Anh, ngăn cách bằng dấu phẩy.</p></div>
 <label class="rangeLabel" for="threshold">Độ tin cậy tối thiểu <output id="thresholdValue">30%</output></label><input id="threshold" type="range" min="10" max="80" value="30">
-<button id="snapshot" class="primary" disabled>Chụp &amp; nhận diện</button>
+<div id="captureBar"><button id="snapshot" class="primary" disabled>Chụp &amp; nhận diện</button></div>
 <button id="ai" class="secondary" disabled>Bật nhận diện liên tục</button>
 <p class="hint">Bấm Chụp để nhận diện một ảnh. Kết quả giữ nguyên đến lần chụp tiếp theo; camera vẫn chạy.</p>
 <div class="modelBox"><div><span>Grounding DINO</span><b id="dinoState">Đang kiểm tra</b></div><div><span>RAM</span><b id="ramState">Đang kiểm tra</b></div><div class="progress"><i id="ramProgress"></i></div><small id="downloadText"></small></div>
 </aside>
 <main>
+<div id="mobileSample"></div>
 <div class="headline"><div><div class="eyebrow">NHÌN THẾ GIỚI. GỌI TÊN BẰNG TIẾNG ANH.</div><h1>Mỗi khung hình,<br>một điều mới.</h1></div><span class="sessionTag">LIVE EXPLORATION <span>↗</span></span></div>
 <div id="message" role="status" aria-live="polite">Nhập IP và cổng trên DroidCam để bắt đầu.</div>
 <section class="workspace">

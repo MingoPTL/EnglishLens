@@ -13,3 +13,7 @@ urllib3>=2.2
 argostranslate==1.9.6
 # Avoid CTranslate2's cuDNN 9 DLL shadowing PyTorch's Windows CUDA libraries.
 ctranslate2==4.4.0
+
+# CTranslate2 4.4.0 requires pkg_resources.
+setuptools==80.9.0
+accelerate==1.2.1

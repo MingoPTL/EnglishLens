@@ -3,6 +3,8 @@ import argparse
 import io
 import ipaddress
 import json
+import os
+import hmac
 import threading
 import time
 from collections import deque
@@ -18,6 +20,8 @@ from dictionary_service import lookup, audio, vocabulary
 ROOT = Path(__file__).resolve().parent
 engine = Engine()
 inference_lock = threading.Lock()
+PUBLIC_MODE = os.environ.get("ENGLISHLENS_PUBLIC", "0") == "1"
+API_TOKEN = os.environ.get("ENGLISHLENS_API_TOKEN", "")
 
 def camera_url(ip, port):
     address = ipaddress.ip_address(str(ip).strip())
@@ -133,6 +137,20 @@ camera = Camera()
 class Handler(BaseHTTPRequestHandler):
     disable_nagle_algorithm = True
 
+    def public_access(self):
+        if not PUBLIC_MODE:
+            return True
+        path = urlsplit(self.path).path
+        if path == "/healthz" and self.command == "GET":
+            return True
+        if not API_TOKEN or not hmac.compare_digest(self.headers.get("X-EnglishLens-Token", ""), API_TOKEN):
+            self.json(401, {"error": "Unauthorized"})
+            return False
+        if path in ("/api/frame", "/api/stream") or path.startswith("/api/camera/"):
+            self.json(403, {"error": "DroidCam không khả dụng trên bản khảo sát."})
+            return False
+        return True
+
     def stream_camera(self):
         with camera.lock:
             generation = camera.generation
@@ -174,8 +192,12 @@ class Handler(BaseHTTPRequestHandler):
         self.send_bytes(status, json.dumps(data, ensure_ascii=False).encode(), "application/json; charset=utf-8")
 
     def do_GET(self):
+        if not self.public_access():
+            return
         path = urlsplit(self.path).path
-        if path == "/api/status":
+        if path == "/healthz":
+            self.json(200, {"ok": True})
+        elif path == "/api/status":
             self.json(200, {"models": model_status(), "camera": camera.status(),
                             "phase": engine.phase, "busy": inference_lock.locked(),
                             "device": engine.device})
@@ -216,13 +238,15 @@ class Handler(BaseHTTPRequestHandler):
     def do_POST(self):
         # Browser calls must come from this local UI; no cross-origin camera control.
         origin = self.headers.get("Origin")
-        if origin and urlsplit(origin).netloc != self.headers.get("Host"):
+        if not PUBLIC_MODE and origin and urlsplit(origin).netloc != self.headers.get("Host"):
             return self.json(403, {"error": "Origin không hợp lệ."})
         try:
             length = int(self.headers.get("Content-Length", 0))
             if not 0 < length <= 4 * 1024 * 1024:
                 return self.json(413, {"error": "Ảnh hoặc yêu cầu quá lớn (tối đa 4 MB)."})
             body = self.rfile.read(length)
+            if not self.public_access():
+                return
             parsed = urlsplit(self.path)
             if parsed.path == "/api/camera/connect":
                 data = json.loads(body)
@@ -268,9 +292,12 @@ class Handler(BaseHTTPRequestHandler):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("--port", type=int, default=7860)
+    parser.add_argument("--host", default="127.0.0.1")
     parser.add_argument("--open", action="store_true", help="Open the local UI in your browser")
     args = parser.parse_args()
-    server = ThreadingHTTPServer(("127.0.0.1", args.port), Handler)
+    if PUBLIC_MODE and len(API_TOKEN) < 32:
+        parser.error("Public mode requires ENGLISHLENS_API_TOKEN with at least 32 characters")
+    server = ThreadingHTTPServer((args.host, args.port), Handler)
     print(f"EnglishLens: http://127.0.0.1:{args.port}", flush=True)
     if args.open:
         import webbrowser
