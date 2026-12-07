@@ -1,6 +1,6 @@
 # EnglishLens — camera DroidCam + AI
 
-## Triển khai khảo sát bằng Vercel và Docker
+## Triển khai khảo sát bằng Vercel & Docker
 
 Xem [hướng dẫn triển khai](deploy/README.md). Backend AI chạy trong Docker trên máy cá nhân, giao diện và API proxy chạy trên Vercel. Không upload model hoặc khóa `.env` lên giao diện.
 
